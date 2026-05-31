@@ -22,6 +22,11 @@ agentic_memory/
 │   └── main.py       # Click CLI (memory-cli command)
 ├── api.py            # MemorySkills — Python API (standalone use)
 └── hermes/           # Hermes Agent plugin integration
+
+.opencode/
+└── plugins/
+    └── agentic-memory.js  # OpenCode companion plugin
+opencode.json              # OpenCode MCP server config
 ```
 
 **Persistence:** JSON files (`memory_graph.json`, `memory_scores.json`) — no external database required.
@@ -101,6 +106,54 @@ from agentic_memory.hermes import setup
 
 setup(agent=your_agent_instance)
 ```
+
+### OpenCode Plugin
+
+```
+# Install dependencies
+uv sync
+
+# Start OpenCode in this directory — the MCP server auto-loads
+opencode
+```
+
+An `opencode.json` is included at the project root that registers the MCP server automatically. A companion plugin in `.opencode/plugins/agentic-memory.js` provides runtime logging, session awareness, and TUI notifications.
+
+**Manual configuration** (if not using the included config):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "agentic-memory": {
+      "type": "local",
+      "command": ["uv", "run", "memory-mcp"],
+      "enabled": true,
+      "environment": {
+        "MEMORY_GRAPH_PATH": "memory_graph.json",
+        "MEMORY_SCORES_PATH": "memory_scores.json"
+      }
+    }
+  }
+}
+```
+
+Then use the agentic-memory tools in your prompts:
+
+```
+> store that the user prefers dark mode: memory_node_add id=pref_dark label=Preference content="User prefers dark mode"
+```
+
+Available memory tools:
+- `memory_node_add` — Add a memory entry
+- `memory_node_get` — Retrieve by ID
+- `memory_node_update` — Update an entry
+- `memory_node_delete` — Delete an entry
+- `memory_edge_add` — Create a relationship
+- `memory_retrieve` — Token-optimized top-N retrieval
+- `memory_corroborate` — Reinforce a memory
+- `memory_stats` — Graph statistics
+- `memory_prune` — Manual pruning
 
 ## Scoring System
 
